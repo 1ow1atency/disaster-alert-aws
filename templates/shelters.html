@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Find a shelter{% endblock %}
+{% block content %}
+<h1 class="page-title">Relief shelters</h1>
+<p class="lead-text">Shelters that are open now, with the number of free places. Call ahead if you can.</p>
+
+<div class="row g-4">
+  <div class="col-lg-7 order-lg-2">
+    <div id="shelterMap" class="map map-tall" role="img" aria-label="Map of shelters"></div>
+  </div>
+  <div class="col-lg-5 order-lg-1">
+    {% if shelters %}
+    <ul class="shelter-list">
+      {% for s in shelters %}
+      {% set pct = (100 * s.occupancy / s.capacity)|round|int if s.capacity else 100 %}
+      <li>
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <h2 class="h6 mb-1 fw-bold">{{ s.name }}</h2>
+            <p class="meta mb-1">{{ s.address }}</p>
+          </div>
+          <span class="status-pill status-{{ s.status|slug }}">{{ s.status }}</span>
+        </div>
+        <div class="occupancy" aria-label="{{ s.occupancy }} of {{ s.capacity }} places taken">
+          <div class="occupancy-bar"><span style="width: {{ pct }}%"></span></div>
+          <span><strong>{{ s.free_beds }}</strong> free of {{ s.capacity }}</span>
+        </div>
+        {% if s.facilities %}<p class="meta mb-1">{{ s.facilities }}</p>{% endif %}
+        {% if s.contact_phone %}
+        <a class="small fw-semibold" href="tel:{{ s.contact_phone|replace(' ', '') }}">
+          <i class="bi bi-telephone me-1"></i>{{ s.contact_phone }}</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No shelters are listed yet. Call <a href="tel:1078">1078</a> for the nearest relief camp.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>DisasterMaps.overview("shelterMap", [], {{ pins|tojson }});</script>
+{% endblock %}

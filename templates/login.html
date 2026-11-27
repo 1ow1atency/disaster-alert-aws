@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Staff sign in{% endblock %}
+{% block content %}
+<div class="form-page narrow">
+  <h1 class="page-title">Control room sign in</h1>
+  <p class="lead-text">For coordinators and responders only.</p>
+  <form method="post" class="form-block">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="form-label" for="email">Email</label>
+    <input class="form-control mb-3" id="email" name="email" type="email" required autocomplete="username" autofocus>
+    <label class="form-label" for="password">Password</label>
+    <input class="form-control mb-4" id="password" name="password" type="password" required autocomplete="current-password">
+    <button class="btn btn-field w-100" type="submit">Sign in</button>
+  </form>
+</div>
+{% endblock %}

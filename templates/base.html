@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Disaster Alert{% endblock %} | Disaster Alert & Relief</title>
+  <meta name="theme-color" content="#18202B">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}public{% endblock %}">
+<a class="visually-hidden-focusable skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="hazard-band" aria-hidden="true"></div>
+  <nav class="navbar {% block navexpand %}navbar-expand-lg{% endblock %} navbar-dark">
+    <div class="{% block navcontainer %}container-xl{% endblock %}">
+      <a class="navbar-brand brand" href="{{ url_for('home') }}">
+        <span class="brand-mark" aria-hidden="true"><i class="bi bi-broadcast-pin"></i></span>
+        <span>Disaster Alert <span class="brand-light">& Relief</span></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
+              aria-controls="nav" aria-expanded="false" aria-label="Open menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        {% block nav %}
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('help_request') }}">Request help</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('shelters') }}">Find a shelter</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('volunteer_signup') }}">Volunteer</a></li>
+          {% if current_user %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.dashboard') }}">Control room</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Staff sign in</a></li>
+          {% endif %}
+          <li class="nav-item ms-lg-2"><a class="btn btn-signal btn-sm px-3" href="{{ url_for('report') }}">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>Report an incident</a></li>
+        </ul>
+        {% endblock %}
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main id="main" class="{% block main_class %}container-xl py-4 py-lg-5{% endblock %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-stack">
+      {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="{% block footcontainer %}container-xl{% endblock %} d-flex flex-column flex-md-row justify-content-between gap-2">
+    <span>In danger right now? Call <a href="tel:112">112</a>. This site does not replace emergency services.</span>
+    <span class="server-tag" title="Which server answered this page">Served by {{ server_id }}</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/maps.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

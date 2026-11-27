@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Received{% endblock %}
+{% block content %}
+<div class="form-page confirm">
+  <i class="bi bi-check-circle-fill confirm-icon" aria-hidden="true"></i>
+  {% if kind == "incident" %}
+    <h1 class="page-title">Report received</h1>
+    {% if report %}
+    <p class="lead-text">Your reference number is <strong>#{{ report.incident_id }}</strong>.
+      It has been given priority <strong>{{ report.priority_label }}</strong> and is now on the control room dashboard.</p>
+    {% endif %}
+    <p>Keep your phone nearby in case a coordinator calls back. If the situation gets worse, send a new report or call <a href="tel:112">112</a>.</p>
+  {% elif kind == "help" %}
+    <h1 class="page-title">Help request sent</h1>
+    {% if help_id %}<p class="lead-text">Your request number is <strong>#{{ help_id }}</strong>.</p>{% endif %}
+    <p>A coordinator will assign a volunteer and call you. Stay where it is safe and keep your phone charged.</p>
+  {% else %}
+    <h1 class="page-title">Thank you for signing up</h1>
+    <p class="lead-text">A coordinator will call you when your help is needed.</p>
+  {% endif %}
+  <div class="d-grid d-sm-flex gap-2 mt-4">
+    <a class="btn btn-field" href="{{ url_for('shelters') }}">See open shelters</a>
+    <a class="btn btn-outline-ink" href="{{ url_for('home') }}">Back to home</a>
+  </div>
+</div>
+{% endblock %}

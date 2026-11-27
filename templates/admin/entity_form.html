@@ -1,0 +1,35 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ 'Edit' if item.id else 'Add' }} {{ cfg.singular }}{% endblock %}
+{% block content %}
+<a class="small" href="{{ url_for('admin.entity_list', entity=entity) }}"><i class="bi bi-arrow-left"></i> {{ cfg.title }}</a>
+<h1 class="page-title mt-2">{{ 'Edit' if item.id else 'Add' }} {{ cfg.singular }}</h1>
+
+<form method="post" class="panel form-narrow">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% for name, label, ftype, required, extra in cfg.fields %}
+    {% set value = values.get(name) if values else (item[name] if item[name] is not none else '') %}
+    <label class="form-label" for="f_{{ name }}">{{ label }}{% if not required %} <span class="meta">(optional)</span>{% endif %}</label>
+    {% if ftype == 'select' %}
+      <select class="form-select mb-3" id="f_{{ name }}" name="{{ name }}" {% if required %}required{% endif %}>
+        {% for opt in extra %}<option {% if value == opt %}selected{% endif %}>{{ opt }}</option>{% endfor %}
+      </select>
+    {% else %}
+      <input class="form-control mb-3" id="f_{{ name }}" name="{{ name }}"
+             type="{{ 'number' if ftype == 'number' else ftype }}" {% if ftype == 'number' %}min="0"{% endif %}
+             value="{{ value }}" {% if required %}required{% endif %} {% if extra %}placeholder="{{ extra }}"{% endif %}>
+    {% endif %}
+  {% endfor %}
+
+  {% if cfg.map %}
+    <span class="form-label d-block">Location on the map</span>
+    <div id="pickerMap" class="map map-picker"></div>
+    <input type="hidden" name="latitude" id="latitude" value="{{ values.get('latitude') if values else (item.latitude or '') }}">
+    <input type="hidden" name="longitude" id="longitude" value="{{ values.get('longitude') if values else (item.longitude or '') }}">
+    <p class="hint mt-1 mb-3" id="pinStatus">Click the map to place the shelter.</p>
+  {% endif %}
+  <button class="btn btn-field" type="submit">Save {{ cfg.singular }}</button>
+</form>
+{% endblock %}
+{% block scripts %}
+{% if cfg.map %}<script>DisasterMaps.picker("pickerMap", "latitude", "longitude", null, "pinStatus", null);</script>{% endif %}
+{% endblock %}

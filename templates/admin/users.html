@@ -1,0 +1,60 @@
+{% extends "admin/layout.html" %}
+{% block title %}Staff accounts{% endblock %}
+{% block content %}
+<h1 class="page-title">Staff accounts</h1>
+<p class="lead-text">Admins can do everything. Responders can manage incidents, help requests,
+  shelters, volunteers and resources, but can't delete records or manage accounts.</p>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="table-wrap">
+    <table class="table data-table align-middle">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.name }}{% if u.id == current_user.id %} <span class="meta">(you)</span>{% endif %}</td>
+        <td>{{ u.email }}</td>
+        <td>
+          {% if u.id == current_user.id %}<span class="role-tag">{{ u.role }}</span>{% else %}
+          <form method="post" class="d-flex gap-1">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="role"><input type="hidden" name="id" value="{{ u.id }}">
+            <select class="form-select form-select-sm w-auto" name="role" aria-label="Role for {{ u.name }}" onchange="this.form.submit()">
+              {% for r in roles %}<option {% if u.role == r %}selected{% endif %}>{{ r }}</option>{% endfor %}
+            </select>
+          </form>{% endif %}
+        </td>
+        <td class="text-end">
+          {% if u.id != current_user.id %}
+          <form method="post" class="d-inline" data-msg="Delete the account for {{ u.name }}?"
+                onsubmit="return confirm(this.dataset.msg)">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ u.id }}">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+          </form>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <form method="post" class="panel">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="create">
+      <h2 class="h5 fw-bold">Add a staff account</h2>
+      <label class="form-label" for="n">Name</label>
+      <input class="form-control mb-3" id="n" name="name" required>
+      <label class="form-label" for="e">Email</label>
+      <input class="form-control mb-3" id="e" name="email" type="email" required>
+      <label class="form-label" for="p">Temporary password</label>
+      <input class="form-control mb-3" id="p" name="password" type="password" minlength="8" required autocomplete="new-password">
+      <label class="form-label" for="r">Role</label>
+      <select class="form-select mb-3" id="r" name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select>
+      <button class="btn btn-field w-100" type="submit">Create account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

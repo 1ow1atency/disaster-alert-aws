@@ -1,0 +1,80 @@
+{% extends "admin/layout.html" %}
+{% block title %}Control room{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <h1 class="page-title mb-0">Control room</h1>
+  <p class="live-indicator mb-0" aria-live="polite">
+    <span class="pulse" aria-hidden="true"></span>
+    <span id="lastUpdated">Loading…</span>
+  </p>
+</div>
+
+<section class="kpi-row" aria-label="Key figures">
+  <a class="kpi" href="{{ url_for('admin.incidents', status='active') }}">
+    <span class="kpi-label">Open incidents</span><strong id="kOpen">–</strong>
+    <span class="kpi-sub"><span id="kNew">–</span> not yet reviewed</span></a>
+  <a class="kpi kpi-alert" href="{{ url_for('admin.incidents', status='active', severity='Critical') }}">
+    <span class="kpi-label"><i class="bi bi-exclamation-octagon-fill"></i> Critical</span><strong id="kCritical">–</strong>
+    <span class="kpi-sub">open critical incidents</span></a>
+  <a class="kpi" href="{{ url_for('admin.help_requests', status='Pending') }}">
+    <span class="kpi-label">Help requests</span><strong id="kHelp">–</strong>
+    <span class="kpi-sub">waiting for a volunteer</span></a>
+  <a class="kpi" href="{{ url_for('admin.entity_list', entity='shelters') }}">
+    <span class="kpi-label">Shelter occupancy</span><strong id="kOcc">–</strong>
+    <span class="kpi-sub"><span id="kBeds">–</span> places free</span></a>
+  <a class="kpi" href="{{ url_for('admin.entity_list', entity='volunteers') }}">
+    <span class="kpi-label">Volunteers available</span><strong id="kVol">–</strong>
+    <span class="kpi-sub"><span id="kDeployed">–</span> deployed</span></a>
+  <a class="kpi" href="{{ url_for('admin.entity_list', entity='resources') }}">
+    <span class="kpi-label">Low stock</span><strong id="kLow">–</strong>
+    <span class="kpi-sub">items at or below minimum</span></a>
+</section>
+
+<div class="dash-grid">
+  <section class="panel panel-map">
+    <header class="panel-head"><h2>Active incidents</h2>
+      <div class="map-legend small">
+        <span><i class="dot sev-critical"></i>Critical</span><span><i class="dot sev-high"></i>High</span>
+        <span><i class="dot sev-medium"></i>Medium</span><span><i class="dot sev-low"></i>Low</span>
+      </div></header>
+    <div id="dashMap" class="map map-dash"></div>
+  </section>
+
+  <section class="panel panel-queue">
+    <header class="panel-head"><h2>Respond first</h2><span class="small text-muted-2">by priority score</span></header>
+    <ol class="queue" id="queue"></ol>
+  </section>
+
+  <section class="panel">
+    <header class="panel-head"><h2>Reports in the last 24 hours</h2></header>
+    <div class="chart-box"><canvas id="chartTimeline" aria-label="Reports per hour, last 24 hours" role="img"></canvas></div>
+  </section>
+  <section class="panel">
+    <header class="panel-head"><h2>Open incidents by type</h2></header>
+    <div class="chart-box"><canvas id="chartType" aria-label="Open incidents by type" role="img"></canvas></div>
+  </section>
+  <section class="panel">
+    <header class="panel-head"><h2>Open incidents by severity</h2></header>
+    <div class="chart-box"><canvas id="chartSeverity" aria-label="Open incidents by severity" role="img"></canvas></div>
+  </section>
+
+  <section class="panel">
+    <header class="panel-head"><h2>Waiting for help</h2>
+      <a class="small" href="{{ url_for('admin.help_requests', status='Pending') }}">All requests</a></header>
+    <ul class="mini-list" id="helpList"></ul>
+  </section>
+  <section class="panel">
+    <header class="panel-head"><h2>Running low</h2>
+      <a class="small" href="{{ url_for('admin.entity_list', entity='resources') }}">All resources</a></header>
+    <ul class="mini-list" id="stockList"></ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+  Dashboard.start("{{ url_for('admin.dashboard_data') }}", {{ refresh }});
+</script>
+{% endblock %}

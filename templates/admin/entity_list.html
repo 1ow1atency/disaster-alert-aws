@@ -1,0 +1,55 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="page-title mb-0">{{ cfg.title }}</h1>
+  <a class="btn btn-field" href="{{ url_for('admin.entity_form', entity=entity) }}">
+    <i class="bi bi-plus-lg me-1"></i>Add {{ cfg.singular }}</a>
+</div>
+
+<div class="table-wrap">
+<table class="table data-table align-middle">
+  <thead><tr>
+    {% for label, attr, fmt in cfg.columns %}<th>{{ label }}</th>{% endfor %}
+    <th class="text-end">Actions</th>
+  </tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>
+    {% for label, attr, fmt in cfg.columns %}
+    <td>
+      {% if fmt == 'badge' %}
+        <span class="status-pill status-{{ row[attr]|slug }}">{{ row[attr] }}</span>
+      {% elif fmt == 'occupancy' %}
+        {% set pct = (100 * row.occupancy / row.capacity)|round|int if row.capacity else 100 %}
+        <div class="occupancy compact">
+          <div class="occupancy-bar"><span style="width: {{ pct }}%"></span></div>
+          <span>{{ row.occupancy }} / {{ row.capacity }}</span>
+        </div>
+      {% elif fmt == 'stock' %}
+        <strong>{{ row.quantity }}</strong> {{ row.unit }}
+        {% if row.is_low %}<span class="low-tag"><i class="bi bi-exclamation-triangle-fill"></i> Low (min {{ row.min_quantity }})</span>{% endif %}
+      {% else %}
+        {{ row[attr] or '' }}
+      {% endif %}
+    </td>
+    {% endfor %}
+    <td class="text-end text-nowrap">
+      <a class="btn btn-sm btn-outline-ink" href="{{ url_for('admin.entity_form', entity=entity, item_id=row.id) }}">Edit</a>
+      {% if current_user.role == 'admin' %}
+      <form method="post" class="d-inline" action="{{ url_for('admin.entity_delete', entity=entity, item_id=row.id) }}"
+            onsubmit="return confirm('Delete this {{ cfg.singular }}? This cannot be undone.')">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="{{ cfg.columns|length + 1 }}" class="empty">
+    No {{ cfg.title|lower }} yet. <a href="{{ url_for('admin.entity_form', entity=entity) }}">Add the first one</a>.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

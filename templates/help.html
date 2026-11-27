@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Request help{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h1 class="page-title">Request help</h1>
+  <p class="lead-text">Tell us what you need. A coordinator will assign a volunteer and call you
+    on the number you give. If anyone is in immediate danger, call <a href="tel:112">112</a>.</p>
+
+  <form method="post" class="needs-validation" novalidate id="helpForm">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <fieldset class="form-block">
+      <legend>What do you need?</legend>
+      <div class="choice-grid" role="radiogroup" aria-label="Type of help">
+        {% set icons = {"Rescue": "life-preserver", "Medical Help": "heart-pulse", "Food & Water": "cup-straw",
+                        "Shelter": "house", "Evacuation": "truck", "Other": "three-dots"} %}
+        {% for n in needs %}
+        <input type="radio" class="btn-check" name="need_type" id="need{{ loop.index }}" value="{{ n }}" required
+               {% if form.get('need_type') == n %}checked{% endif %}>
+        <label class="choice" for="need{{ loop.index }}"><i class="bi bi-{{ icons[n] }}"></i>{{ n }}</label>
+        {% endfor %}
+      </div>
+
+      <label class="form-label mt-3" for="urgency">How urgent is it?</label>
+      <select class="form-select" id="urgency" name="urgency" required>
+        {% for u in urgencies %}
+        <option {% if form.get('urgency', 'Medium') == u %}selected{% endif %}>{{ u }}</option>
+        {% endfor %}
+      </select>
+
+      <label class="form-label mt-3" for="people_count">How many people need help?</label>
+      <input class="form-control w-auto" type="number" id="people_count" name="people_count" min="1"
+             inputmode="numeric" value="{{ form.get('people_count', 1) }}">
+
+      <label class="form-label mt-3" for="description">Anything we should know?</label>
+      <textarea class="form-control" id="description" name="description" rows="3" maxlength="2000"
+                placeholder="e.g. Elderly person who can't walk, need medicine for diabetes">{{ form.get('description', '') }}</textarea>
+    </fieldset>
+
+    <fieldset class="form-block">
+      <legend>Where are you?</legend>
+      <button type="button" class="btn btn-outline-ink mb-2" id="useLocation">
+        <i class="bi bi-crosshair me-1"></i>Use my location</button>
+      <p class="hint text-danger d-none" id="locError" role="alert"></p>
+      <div id="pickerMap" class="map map-picker"></div>
+      <input type="hidden" name="latitude" id="latitude" value="{{ form.get('latitude', '') }}">
+      <input type="hidden" name="longitude" id="longitude" value="{{ form.get('longitude', '') }}">
+      <p class="hint mt-1" id="pinStatus">No pin yet.</p>
+      <label class="form-label" for="location_text">Address or landmark</label>
+      <input class="form-control" id="location_text" name="location_text" maxlength="255"
+             value="{{ form.get('location_text', '') }}" placeholder="Needed if you can't drop a pin">
+    </fieldset>
+
+    <fieldset class="form-block">
+      <legend>How can we reach you?</legend>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label class="form-label" for="name">Your name</label>
+          <input class="form-control" id="name" name="name" required maxlength="120"
+                 value="{{ form.get('name', '') }}" autocomplete="name">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="phone">Phone number</label>
+          <input class="form-control" id="phone" name="phone" required maxlength="30" type="tel"
+                 value="{{ form.get('phone', '') }}" autocomplete="tel">
+        </div>
+      </div>
+    </fieldset>
+
+    <button class="btn btn-signal btn-lg w-100" type="submit" id="submitBtn">
+      <i class="bi bi-send-fill me-2"></i>Send help request</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  DisasterMaps.picker("pickerMap", "latitude", "longitude", "useLocation", "pinStatus", "locError");
+  DisasterMaps.guardForm("helpForm", "submitBtn", "Sending request…", {optionalPin: "location_text"});
+</script>
+{% endblock %}

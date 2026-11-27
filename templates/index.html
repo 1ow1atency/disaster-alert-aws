@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Report emergencies and find help{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1 class="display-title">Report an emergency. Get help where it's needed.</h1>
+    <p class="lead-text">Tell the control room what is happening and where. Your report reaches
+      relief teams straight away, with the most urgent cases handled first.</p>
+    <div class="d-grid d-sm-flex gap-2 mb-4">
+      <a class="btn btn-signal btn-lg" href="{{ url_for('report') }}">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>Report an incident</a>
+      <a class="btn btn-outline-ink btn-lg" href="{{ url_for('help_request') }}">
+        <i class="bi bi-life-preserver me-2"></i>I need help</a>
+    </div>
+    <div class="helplines" aria-label="Emergency phone numbers">
+      {% for num, label in emergency_numbers %}
+      <a class="helpline" href="tel:{{ num }}"><strong>{{ num }}</strong><span>{{ label }}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <figure class="hero-map">
+    <div id="publicMap" class="map map-hero" role="img"
+         aria-label="Map of active incidents and open shelters"></div>
+    <figcaption class="map-legend">
+      <span><i class="dot sev-critical"></i>Critical</span>
+      <span><i class="dot sev-high"></i>High</span>
+      <span><i class="dot sev-medium"></i>Medium</span>
+      <span><i class="dot sev-low"></i>Low</span>
+      <span><i class="square"></i>Shelter</span>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="status-board" aria-label="Current situation">
+  <div><strong>{{ stats.active }}</strong><span>active incidents</span></div>
+  <div><strong class="text-critical">{{ stats.critical }}</strong><span>critical</span></div>
+  <div><strong>{{ stats.open_shelters }}</strong><span>shelters open</span></div>
+  <div><strong>{{ stats.free_beds }}</strong><span>free shelter places</span></div>
+</section>
+
+<div class="row g-4 mt-1">
+  <section class="col-lg-7">
+    <h2 class="section-title">Latest reports</h2>
+    {% if incidents %}
+    <ul class="report-list">
+      {% for i in incidents %}
+      <li>
+        <span class="sev-badge sev-{{ i.severity|slug }}">{{ i.severity }}</span>
+        <div>
+          <p class="mb-0 fw-semibold">{{ i.incident_type }}{% if i.location_text %}, {{ i.location_text }}{% endif %}</p>
+          <p class="meta mb-0">{{ i.created_at|ago }} · {{ i.status }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No active incidents. If you see one, <a href="{{ url_for('report') }}">report it here</a>.</p>
+    {% endif %}
+  </section>
+  <section class="col-lg-5">
+    <h2 class="section-title">Need somewhere safe to stay?</h2>
+    <p>Relief shelters provide a place to sleep, food and basic medical care.</p>
+    <a class="btn btn-field" href="{{ url_for('shelters') }}"><i class="bi bi-house-heart me-2"></i>See open shelters</a>
+    <hr class="my-4">
+    <h2 class="section-title">Want to help?</h2>
+    <p>Sign up as a volunteer. The control room will call you when your skills are needed nearby.</p>
+    <a class="btn btn-outline-ink" href="{{ url_for('volunteer_signup') }}">Sign up to volunteer</a>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  DisasterMaps.overview("publicMap", {{ map_incidents|tojson }}, {{ map_shelters|tojson }});
+</script>
+{% endblock %}

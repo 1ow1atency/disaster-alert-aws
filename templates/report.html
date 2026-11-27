@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Report an incident{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h1 class="page-title">Report an incident</h1>
+  <p class="lead-text">Fill in what you can. Only the type, severity, location and a short
+    description are required. If someone's life is in danger, call <a href="tel:112">112</a> first.</p>
+
+  <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate id="reportForm">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <fieldset class="form-block">
+      <legend>What is happening?</legend>
+      <label class="form-label" for="incident_type">Type of incident</label>
+      <select class="form-select form-select-lg mb-3" id="incident_type" name="incident_type" required>
+        <option value="">Choose a type</option>
+        {% for t in types %}
+        <option {% if form.get('incident_type') == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+
+      <span class="form-label d-block" id="sevLabel">How serious is it?</span>
+      <div class="severity-picker" role="radiogroup" aria-labelledby="sevLabel">
+        {% set hints = {"Low": "No one hurt, minor damage", "Medium": "Damage, people affected",
+                        "High": "Injuries or homes at risk", "Critical": "Lives in danger now"} %}
+        {% for s in severities %}
+        <input type="radio" class="btn-check" name="severity" id="sev{{ s }}" value="{{ s }}" required
+               {% if form.get('severity') == s %}checked{% endif %}>
+        <label class="sev-option sev-{{ s|slug }}" for="sev{{ s }}">
+          <strong>{{ s }}</strong><small>{{ hints[s] }}</small>
+        </label>
+        {% endfor %}
+      </div>
+
+      <label class="form-label mt-3" for="description">Describe what you see</label>
+      <textarea class="form-control" id="description" name="description" rows="3" required minlength="5"
+                maxlength="2000" placeholder="e.g. Water is entering houses on our street, 3 families stuck">{{ form.get('description', '') }}</textarea>
+
+      <label class="form-label mt-3" for="people_affected">Roughly how many people are affected?</label>
+      <input class="form-control w-auto" type="number" id="people_affected" name="people_affected"
+             min="0" max="100000" inputmode="numeric" value="{{ form.get('people_affected', '') }}" placeholder="0">
+    </fieldset>
+
+    <fieldset class="form-block">
+      <legend>Where is it?</legend>
+      <p class="hint">Tap the map to drop a pin, or use your phone's location.</p>
+      <button type="button" class="btn btn-outline-ink mb-2" id="useLocation">
+        <i class="bi bi-crosshair me-1"></i>Use my location</button>
+      <p class="hint text-danger d-none" id="locError" role="alert"></p>
+      <div id="pickerMap" class="map map-picker"></div>
+      <input type="hidden" name="latitude" id="latitude" value="{{ form.get('latitude', '') }}">
+      <input type="hidden" name="longitude" id="longitude" value="{{ form.get('longitude', '') }}">
+      <p class="hint mt-1" id="pinStatus">No pin yet.</p>
+      <label class="form-label" for="location_text">Landmark or address (optional)</label>
+      <input class="form-control" id="location_text" name="location_text" maxlength="255"
+             value="{{ form.get('location_text', '') }}" placeholder="e.g. Near Tripuri bus stand">
+    </fieldset>
+
+    <fieldset class="form-block">
+      <legend>Photo (optional)</legend>
+      <input class="form-control" type="file" id="photo" name="photo" accept="image/*" capture="environment">
+      <p class="hint mt-1">JPG, PNG, WEBP or GIF, up to 5 MB.</p>
+      <img id="photoPreview" class="photo-preview d-none" alt="Preview of the selected photo">
+    </fieldset>
+
+    <fieldset class="form-block">
+      <legend>Your details (optional)</legend>
+      <p class="hint">So the control room can call you back for more information.</p>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label class="form-label" for="reporter_name">Name</label>
+          <input class="form-control" id="reporter_name" name="reporter_name" maxlength="120"
+                 value="{{ form.get('reporter_name', '') }}" autocomplete="name">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="reporter_phone">Phone</label>
+          <input class="form-control" id="reporter_phone" name="reporter_phone" maxlength="30" type="tel"
+                 value="{{ form.get('reporter_phone', '') }}" autocomplete="tel">
+        </div>
+      </div>
+    </fieldset>
+
+    <button class="btn btn-signal btn-lg w-100" type="submit" id="submitBtn">
+      <i class="bi bi-send-fill me-2"></i>Send report</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  DisasterMaps.picker("pickerMap", "latitude", "longitude", "useLocation", "pinStatus", "locError");
+  DisasterMaps.guardForm("reportForm", "submitBtn", "Sending report…");
+  DisasterMaps.photoPreview("photo", "photoPreview", 5);
+</script>
+{% endblock %}

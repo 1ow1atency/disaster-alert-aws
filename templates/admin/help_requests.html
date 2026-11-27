@@ -1,0 +1,47 @@
+{% extends "admin/layout.html" %}
+{% block title %}Help requests{% endblock %}
+{% block content %}
+<h1 class="page-title">Help requests</h1>
+<nav class="tab-filter" aria-label="Filter by status">
+  <a href="{{ url_for('admin.help_requests') }}" class="{% if not status %}active{% endif %}">All</a>
+  {% for s in statuses %}
+  <a href="{{ url_for('admin.help_requests', status=s) }}" class="{% if status == s %}active{% endif %}">{{ s }}</a>
+  {% endfor %}
+</nav>
+
+<div class="help-cards">
+{% for h in rows %}
+  <article class="panel help-card">
+    <header class="d-flex justify-content-between align-items-start gap-2">
+      <div>
+        <h2 class="h6 fw-bold mb-1">#{{ h.id }} {{ h.need_type }} · {{ h.people_count }} {{ 'person' if h.people_count == 1 else 'people' }}</h2>
+        <p class="meta mb-0">{{ h.created_at|ago }} · {{ h.location_text or 'Pin on map only' }}</p>
+      </div>
+      <span class="sev-badge sev-{{ h.urgency|slug }}">{{ h.urgency }}</span>
+    </header>
+    {% if h.description %}<p class="my-2">{{ h.description }}</p>{% endif %}
+    <p class="small mb-2"><i class="bi bi-person"></i> {{ h.name }} ·
+      <a href="tel:{{ h.phone|replace(' ', '') }}">{{ h.phone }}</a>
+      {% if h.latitude %} · <a href="https://www.google.com/maps?q={{ h.latitude }},{{ h.longitude }}" target="_blank" rel="noopener">Map</a>{% endif %}</p>
+    {% if h.assigned_volunteer %}<p class="small mb-2"><i class="bi bi-person-check"></i> Assigned to <strong>{{ h.assigned_volunteer.name }}</strong></p>{% endif %}
+    <form method="post" class="d-flex flex-wrap gap-2 align-items-center"
+          action="{{ url_for('admin.help_requests', status=status) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="id" value="{{ h.id }}">
+      <select class="form-select form-select-sm w-auto" name="status" aria-label="Status of request #{{ h.id }}">
+        {% for s in statuses %}<option {% if h.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      {% if h.status in ('Pending', 'Assigned') %}
+      <select class="form-select form-select-sm w-auto" name="assigned_volunteer_id" aria-label="Assign a volunteer">
+        <option value="">Assign volunteer</option>
+        {% for v in volunteers %}<option value="{{ v.id }}">{{ v.name }}</option>{% endfor %}
+      </select>
+      {% endif %}
+      <button class="btn btn-sm btn-field" type="submit">Save</button>
+    </form>
+  </article>
+{% else %}
+  <p class="empty">No help requests here.</p>
+{% endfor %}
+</div>
+{% endblock %}

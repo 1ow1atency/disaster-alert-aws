@@ -1,0 +1,12 @@
+{
+  "incident_type": "Flood",
+  "severity": "Critical",
+  "description": "Test from the Lambda console: water entering houses near the river.",
+  "latitude": 30.3009,
+  "longitude": 76.4730,
+  "location_text": "Ghaggar river bank, Sanaur",
+  "people_affected": 25,
+  "image_key": null,
+  "reporter_name": "Lambda console test",
+  "reporter_phone": ""
+}

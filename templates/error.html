@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="form-page narrow">
+  <p class="error-code">{{ code }}</p>
+  <h1 class="page-title">{{ title }}</h1>
+  {% if detail %}<p class="lead-text">{{ detail }}</p>{% endif %}
+  <a class="btn btn-field mt-2" href="{{ url_for('home') }}">Go to the home page</a>
+</div>
+{% endblock %}

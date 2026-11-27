@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block body_class %}admin{% endblock %}
+{% block main_class %}container-fluid admin-main py-4{% endblock %}
+{% block navexpand %}navbar-expand-xl{% endblock %}
+{% block navcontainer %}container-fluid admin-bar{% endblock %}
+{% block footcontainer %}container-fluid admin-bar{% endblock %}
+{% block nav %}
+{% set ep = request.endpoint or "" %}
+{% set ent = request.view_args.get('entity') if request.view_args else None %}
+<ul class="navbar-nav me-auto ms-lg-4">
+  <li class="nav-item"><a class="nav-link {% if ep == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+  <li class="nav-item"><a class="nav-link {% if ep.startswith('admin.incident') %}active{% endif %}" href="{{ url_for('admin.incidents', status='active') }}">Incidents</a></li>
+  <li class="nav-item"><a class="nav-link {% if ep == 'admin.help_requests' %}active{% endif %}" href="{{ url_for('admin.help_requests') }}">Help requests</a></li>
+  <li class="nav-item"><a class="nav-link {% if ent == 'shelters' %}active{% endif %}" href="{{ url_for('admin.entity_list', entity='shelters') }}">Shelters</a></li>
+  <li class="nav-item"><a class="nav-link {% if ent == 'volunteers' %}active{% endif %}" href="{{ url_for('admin.entity_list', entity='volunteers') }}">Volunteers</a></li>
+  <li class="nav-item"><a class="nav-link {% if ent == 'resources' %}active{% endif %}" href="{{ url_for('admin.entity_list', entity='resources') }}">Resources</a></li>
+  {% if current_user.role == 'admin' %}
+  <li class="nav-item"><a class="nav-link {% if ep == 'admin.users' %}active{% endif %}" href="{{ url_for('admin.users') }}">Staff</a></li>
+  {% endif %}
+</ul>
+<div class="d-flex align-items-center gap-3 user-box">
+  <span class="small text-nowrap" title="{{ current_user.name }}"><i class="bi bi-person-circle"></i> <span class="role-tag">{{ current_user.role }}</span></span>
+  <a class="nav-link p-0 small" href="{{ url_for('home') }}">Public site</a>
+  <form method="post" action="{{ url_for('logout') }}" class="m-0">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn btn-sm btn-outline-light" type="submit">Sign out</button>
+  </form>
+</div>
+{% endblock %}

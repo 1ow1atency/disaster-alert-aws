@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Volunteer{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h1 class="page-title">Sign up to volunteer</h1>
+  <p class="lead-text">Relief teams need people with all kinds of skills. Leave your details and
+    a coordinator will call you when help is needed in your area.</p>
+
+  <form method="post" class="needs-validation" novalidate id="volForm">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <fieldset class="form-block">
+      <legend>About you</legend>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label class="form-label" for="name">Full name</label>
+          <input class="form-control" id="name" name="name" required maxlength="120" autocomplete="name"
+                 value="{{ form.get('name', '') }}">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="phone">Phone number</label>
+          <input class="form-control" id="phone" name="phone" type="tel" required maxlength="30"
+                 autocomplete="tel" value="{{ form.get('phone', '') }}">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="email">Email (optional)</label>
+          <input class="form-control" id="email" name="email" type="email" maxlength="160"
+                 autocomplete="email" value="{{ form.get('email', '') }}">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="area">Area you can reach</label>
+          <input class="form-control" id="area" name="area" maxlength="160" placeholder="e.g. Patiala city"
+                 value="{{ form.get('area', '') }}">
+        </div>
+      </div>
+    </fieldset>
+    <fieldset class="form-block">
+      <legend>What can you help with?</legend>
+      <div class="choice-grid">
+        {% for s in ["First aid", "Swimming", "Driving", "Cooking", "Medical / Nursing", "Electrician",
+                     "Counselling", "Logistics", "Translation"] %}
+        <input type="checkbox" class="btn-check" name="skills" id="skill{{ loop.index }}" value="{{ s }}">
+        <label class="choice" for="skill{{ loop.index }}">{{ s }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <button class="btn btn-field btn-lg w-100" type="submit" id="submitBtn">Sign up</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>DisasterMaps.guardForm("volForm", "submitBtn", "Signing up…");</script>
+{% endblock %}
